@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep financial calculations in the pure finance engine and AI classification in authenticated server functions, so totals and savings remain deterministic and testable.
+- Persist analyses, operations and payment decisions through transactional user-scoped database functions, so retries cannot leave partially saved results.
+- Use email magic links for app-owned sessions and the managed authenticated layout for private result/history pages; public upload screens offer inline sign-in.

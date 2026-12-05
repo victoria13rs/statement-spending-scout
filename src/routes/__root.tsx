@@ -8,7 +8,11 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import type { User } from '@supabase/supabase-js';
+import { supabase } from '@/integrations/supabase/client';
+import { AuthContext } from '@/lib/auth-context';
+import { Toaster } from '@/components/ui/sonner';
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -81,14 +85,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Финансовый помощник" },
+      { name: "description", content: "Общая картина расходов из выписок ваших банков." },
+      { property: "og:title", content: "Финансовый помощник" },
+      { property: "og:description", content: "Общая картина расходов из выписок ваших банков." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -96,6 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;450;500;550;600;650;700;750;800&display=swap' },
     ],
   }),
   shellComponent: RootShell,
@@ -106,7 +109,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="ru">
       <head>
         <HeadContent />
       </head>
@@ -120,11 +123,26 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  const [user,setUser] = useState<User|null>(null);
+  const [ready,setReady] = useState(false);
+  useEffect(()=>{
+    let active=true;
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{
+      if(event!=='SIGNED_IN' && event!=='SIGNED_OUT' && event!=='USER_UPDATED')return;
+      setUser(session?.user??null);setReady(true);
+      if(event==='SIGNED_OUT') queryClient.clear();
+      void router.invalidate();
+      if(event!=='SIGNED_OUT')void queryClient.invalidateQueries();
+    });
+    void supabase.auth.getUser().then(({data})=>{if(active){setUser(data.user);setReady(true);}});
+    return ()=>{active=false;subscription.unsubscribe();};
+  },[queryClient,router]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <AuthContext.Provider value={{user,ready}}><Outlet /><Toaster position="bottom-right" /></AuthContext.Provider>
     </QueryClientProvider>
   );
 }

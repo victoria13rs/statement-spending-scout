@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796481906962,
+      "tag": "0000_financial_analyses",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796482017634,
+      "tag": "0001_atomic_analysis_actions",
+      "breakpoints": true
+    }
+  ]
+}
