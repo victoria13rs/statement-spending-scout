@@ -7,7 +7,6 @@
 
 [Работающий продукт](https://statement-spending-scout.lovable.app/) · [Панель метрик](https://statement-spending-scout.lovable.app/metrics.html) · [Репозиторий](https://github.com/victoria13rs/statement-spending-scout) · [История версий](https://github.com/victoria13rs/statement-spending-scout/commits/main/)
 
-## 1. Проблема и выбор сценария
 
 ## 1. Проблема и выбор сценария
 
